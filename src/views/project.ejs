@@ -1,0 +1,36 @@
+<%- include('partials/header') %>
+<main>
+    <h1><%= projectDetails.title %></h1>
+
+    <dl>
+        <dt>Description</dt>
+        <dd><%= projectDetails.description %></dd>
+
+        <dt>Date</dt>
+        <dd><%= new Date(projectDetails.date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) %></dd>
+
+        <dt>Location</dt>
+        <dd><%= projectDetails.location %></dd>
+
+        <dt>Organization</dt>
+        <dd>
+            <a href="/organization/<%= projectDetails.organization_id %>">
+                <%= projectDetails.organization_name %>
+            </a>
+        </dd>
+    </dl>
+
+    <h2>Categories</h2>
+    <% if (projectDetails.categories.length > 0) { %>
+        <ul>
+            <% projectDetails.categories.forEach(category => { %>
+                <li>
+                    <a href="/category/<%= category.category_id %>"><%= category.name %></a>
+                </li>
+            <% }) %>
+        </ul>
+    <% } else { %>
+        <p>No categories assigned.</p>
+    <% } %>
+</main>
+<%- include('partials/footer') %>

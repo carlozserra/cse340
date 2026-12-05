@@ -1,6 +1,6 @@
 import { getUpcomingProjects, getProjectDetails } from '../models/projects.js';
 
-const NUMBER_OF_UPCOMING_PROJECTS = 6; // Adjust this number as needed  
+const NUMBER_OF_UPCOMING_PROJECTS = 5; // Adjust this number as needed  
 
 const showUpcomingProjectsPage = async (req, res) => {
     const upcomingProjects = await getUpcomingProjects(NUMBER_OF_UPCOMING_PROJECTS);

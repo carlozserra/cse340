@@ -60,11 +60,33 @@ const getProjectDetails = async (id) => {
             p.date,
             p.location,
             p.organization_id,
-            o.name AS organization_name
+            o.name AS organization_name,
+            COALESCE(
+                json_agg(
+                    json_build_object(
+                        'category_id', c.category_id,
+                        'name', c.name
+                    )
+                    ORDER BY c.name
+                ) FILTER (WHERE c.category_id IS NOT NULL),
+                '[]'::json
+            ) AS categories
         FROM project p
         JOIN organization o
             ON p.organization_id = o.organization_id
+        LEFT JOIN project_categories pc
+            ON p.project_id = pc.project_id
+        LEFT JOIN category c
+            ON pc.category_id = c.category_id
         WHERE p.project_id = $1;
+        GROUP BY
+            p.project_id,
+            p.title,
+            p.description,
+            p.date,
+            p.location,
+            p.organization_id,
+            o.name;
     `;
 
     const result = await db.query(query, [id]);
@@ -72,7 +94,6 @@ const getProjectDetails = async (id) => {
 };
 
 export {
-    getAllProjects,
     getProjectsByOrganizationId,
     getUpcomingProjects,
     getProjectDetails

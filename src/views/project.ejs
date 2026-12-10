@@ -1,6 +1,9 @@
 <%- include('partials/header') %>
 <main>
     <h1><%= projectDetails.title %></h1>
+    <% if (user && user.role_name === 'admin') { %>
+        <p><a href="/edit-project/<%= projectDetails.project_id %>">Edit Service Project</a></p>
+    <% } %>
 
     <dl>
         <dt>Description</dt>
@@ -20,7 +23,23 @@
         </dd>
     </dl>
 
+    <% if (user) { %>
+        <% if (isVolunteer) { %>
+            <p>You are volunteering for this project.</p>
+            <form action="/project/<%= projectDetails.project_id %>/unvolunteer" method="POST">
+                <button type="submit">Remove Me as a Volunteer</button>
+            </form>
+        <% } else { %>
+            <form action="/project/<%= projectDetails.project_id %>/volunteer" method="POST">
+                <button type="submit">Volunteer for This Project</button>
+            </form>
+        <% } %>
+    <% } %>
+
     <h2>Categories</h2>
+    <% if (user && user.role_name === 'admin') { %>
+        <p><a href="/assign-categories/<%= projectDetails.project_id %>">Edit Categories</a></p>
+    <% } %>
     <% if (projectDetails.categories.length > 0) { %>
         <ul>
             <% projectDetails.categories.forEach(category => { %>

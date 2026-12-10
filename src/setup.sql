@@ -1,7 +1,8 @@
 
 -- ========================================
--- Organization Table
+-- ORGANIZATION TABLE
 -- ========================================
+
 CREATE TABLE organization (
     organization_id SERIAL PRIMARY KEY,
     name VARCHAR(150) NOT NULL,
@@ -11,7 +12,7 @@ CREATE TABLE organization (
 );
 
 -- ========================================
--- Insert sample data: Organizations
+-- ORGANIZATION DATA
 -- ========================================
 
 INSERT INTO organization (
@@ -40,20 +41,31 @@ VALUES
     'unityserve-logo.png'
 );
 
--- PROJECT TEABLE 
+-- ========================================
+-- PROJECT TABLE
+-- ========================================
 
 CREATE TABLE project (
     project_id SERIAL PRIMARY KEY,
-    organization_id INT NOT NULL REFERENCES organization(organization_id),
+    organization_id INT NOT NULL
+        REFERENCES organization(organization_id),
     title VARCHAR(150) NOT NULL,
     description TEXT NOT NULL,
     location VARCHAR(255) NOT NULL,
     date DATE NOT NULL
 );
 
--- Data
+-- ========================================
+-- PROJECT DATA
+-- ========================================
 
-INSERT INTO project (organization_id, title, description, location, date)
+INSERT INTO project (
+    organization_id,
+    title,
+    description,
+    location,
+    date
+)
 VALUES
 (1, 'Community Park Renovation', 'Volunteers will help renovate a local park, including landscaping and playground equipment installation.', '123 Main St, Hometown', '2024-07-15'),
 (1, 'Neighborhood Clean-Up', 'Join us for a community clean-up event to beautify our streets and public spaces.', '456 Elm St, Hometown', '2024-08-10'),
@@ -74,10 +86,19 @@ VALUES
 (3, 'Neighborhood Safety Workshop', 'Help conduct workshops on neighborhood safety and emergency preparedness.', '579 Hemlock St, Hometown', '2024-11-15');
 
 -- ========================================
--- Insert sample data: Categories
+-- CATEGORY TABLE
 -- ========================================
 
-INSERT INTO categories (name)
+CREATE TABLE category (
+    category_id SERIAL PRIMARY KEY,
+    name VARCHAR(100) NOT NULL
+);
+
+-- ========================================
+-- CATEGORY DATA
+-- ========================================
+
+INSERT INTO category (name)
 VALUES
     ('Educational'),
     ('Community Service'),
@@ -85,7 +106,21 @@ VALUES
     ('Health and Wellness');
 
 -- ========================================
--- Associate Projects with Categories
+-- PROJECT CATEGORIES TABLE
+-- ========================================
+
+CREATE TABLE project_categories (
+    project_id INT NOT NULL
+        REFERENCES project(project_id)
+        ON DELETE CASCADE,
+    category_id INT NOT NULL
+        REFERENCES category(category_id)
+        ON DELETE CASCADE,
+    PRIMARY KEY (project_id, category_id)
+);
+
+-- ========================================
+-- ASSIGN CATEGORIES TO PROJECTS
 -- ========================================
 
 INSERT INTO project_categories (project_id, category_id)
@@ -116,3 +151,52 @@ VALUES
     (14, 4),
     (14, 1),
     (15, 4);
+
+-- ROLES TABLE
+    CREATE TABLE roles (
+    role_id SERIAL PRIMARY KEY,
+    role_name VARCHAR(50) UNIQUE NOT NULL,
+    role_description TEXT
+);
+-- ROLES DATA
+INSERT INTO roles (role_name, role_description) VALUES 
+    ('user', 'Standard user with basic access'),
+    ('admin', 'Administrator with full system access');
+
+-- Verify the data was inserted
+SELECT * FROM roles;
+
+
+-- USERS TABLE
+CREATE TABLE users (
+    user_id SERIAL PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    role_id INTEGER REFERENCES roles(role_id),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Verify the users table was created
+-- Insert a test user
+INSERT INTO users (name, email, password_hash, role_id) 
+VALUES ('testuser', 'test@example.com', 'placeholder_hash', 1);
+
+-- Join users and roles to see complete information
+SELECT u.user_id, u.name, u.email, r.role_name, r.role_description
+FROM users u
+JOIN roles r ON u.role_id = r.role_id;
+
+-- Delete the test user
+DELETE FROM users WHERE email = 'test@example.com';
+
+-- Track user volunteer signups for service projects
+CREATE TABLE project_volunteers (
+    user_id INT NOT NULL
+        REFERENCES users(user_id)
+        ON DELETE CASCADE,
+    project_id INT NOT NULL
+        REFERENCES project(project_id)
+        ON DELETE CASCADE,
+    PRIMARY KEY (user_id, project_id)
+);

@@ -1,0 +1,28 @@
+<%- include('partials/header') %>
+<main>
+    <h1><%= title %></h1>
+
+    <% if (users.length > 0) { %>
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email (Username)</th>
+                    <th>Role</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% users.forEach(registeredUser => { %>
+                    <tr>
+                        <td><%= registeredUser.name %></td>
+                        <td><%= registeredUser.email %></td>
+                        <td><%= registeredUser.role_name %></td>
+                    </tr>
+                <% }) %>
+            </tbody>
+        </table>
+    <% } else { %>
+        <p>No users are registered yet.</p>
+    <% } %>
+</main>
+<%- include('partials/footer') %>

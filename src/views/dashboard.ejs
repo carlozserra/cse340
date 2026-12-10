@@ -1,0 +1,32 @@
+<%- include('partials/header') %>
+
+<main>
+    <h1><%= title %></h1>
+
+    <h2>Dashboard</h2>
+    <p>Name: <%= name %></p>
+    <p>Username: <%= email %></p>
+    <% if (user && user.role_name === 'admin') { %>
+        <p><a href="/users">View Registered Users</a></p>
+    <% } %>
+
+    <h2>Projects I'm Volunteering For</h2>
+    <% if (volunteerProjects.length > 0) { %>
+        <ul>
+            <% volunteerProjects.forEach(project => { %>
+                <li>
+                    <a href="/project/<%= project.project_id %>"><%= project.title %></a>
+                    - <%= project.organization_name %>
+                    (<%= new Date(project.date).toLocaleDateString('en-US', { timeZone: 'UTC' }) %>)
+                    <form action="/dashboard/volunteers/<%= project.project_id %>/remove" method="POST">
+                        <button type="submit">Remove Me</button>
+                    </form>
+                </li>
+            <% }) %>
+        </ul>
+    <% } else { %>
+        <p>You have not signed up to volunteer for any projects yet.</p>
+    <% } %>
+</main>
+
+<%- include('partials/footer') %>
